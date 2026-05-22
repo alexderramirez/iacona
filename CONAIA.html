@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IA Conalep Iztapalapa II - Modo HUD</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --verde-conalep: #005941;
+            --verde-neon: #00ffb7;
+            --verde-oscuro: #02261c;
+            --fondo-hud: #011410;
+            --blanco: #ffffff;
+            --sombra-neon: 0 0 15px rgba(0, 255, 183, 0.6);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--fondo-hud);
+            background-image: 
+                radial-gradient(circle at center, rgba(0, 89, 65, 0.4) 0%, transparent 70%),
+                linear-gradient(rgba(18, 18, 18, 0.1) 50%, rgba(0, 0, 0, 0.4) 50%),
+                linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            background-size: 100% 100%, 100% 4px, 100% 100%;
+            color: var(--blanco);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Contenedor Interfaz Tecnológica (HUD) */
+        .hud-container {
+            position: relative;
+            width: 95%;
+            max-width: 1000px;
+            height: auto;
+            min-height: 650px;
+            padding: 30px;
+            background: rgba(1, 20, 16, 0.65);
+            border: 2px solid var(--verde-conalep);
+            border-radius: 16px;
+            box-shadow: 0 0 30px rgba(0, 89, 65, 0.5), inset 0 0 20px rgba(0, 255, 183, 0.1);
+            backdrop-filter: blur(8px);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Marcos y detalles decorativos de esquinas estilo Sci-Fi */
+        .hud-container::before {
+            content: '';
+            position: absolute;
+            top: -2px; left: -2px; width: 30px; height: 30px;
+            border-top: 4px solid var(--verde-neon);
+            border-left: 4px solid var(--verde-neon);
+        }
+        .hud-container::after {
+            content: '';
+            position: absolute;
+            bottom: -2px; right: -2px; width: 30px; height: 30px;
+            border-bottom: 4px solid var(--verde-neon);
+            border-right: 4px solid var(--verde-neon);
+        }
+
+        /* Panel Superior - Indicadores */
+        .hud-header {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        .hud-stat {
+            font-size: 0.75rem;
+            font-family: monospace;
+            color: var(--verde-neon);
+            border: 1px solid rgba(0, 255, 183, 0.3);
+            padding: 4px 10px;
+            border-radius: 10px;
+            background: rgba(0, 89, 65, 0.2);
+            text-shadow: var(--sombra-neon);
+        }
+
+        /* Núcleo Central: Logo Giratorio e Indicadores Holográficos */
+        .core-interface {
+            position: relative;
+            margin: 25px 0;
+            width: 280px;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Anillo Holográfico Exterior */
+        .hologram-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 3px dashed var(--verde-neon);
+            border-radius: 50%;
+            opacity: 0.6;
+            box-shadow: var(--sombra-neon);
+            animation: spinClockwise 12s linear infinite;
+        }
+
+        /* Anillo Interno */
+        .hologram-ring-inner {
+            position: absolute;
+            width: 85%;
+            height: 85%;
+            border: 2px double rgba(0, 255, 183, 0.4);
+            border-radius: 50%;
+            animation: spinCounterClockwise 8s linear infinite;
+        }
+
+        /* Contenedor del Logo */
+        .logo-wrapper {
+            position: relative;
+            z-index: 5;
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: rgba(2, 38, 28, 0.8);
+            border: 2px solid var(--verde-neon);
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 15px rgba(0, 255, 183, 0.4);
+            /* Animación de rotación predeterminada (suave) */
+            animation: spinLogo 25s linear infinite;
+            transition: all 0.5s ease;
+        }
+
+        .logo-wrapper img {
+            width: 90%;
+            height: auto;
+            max-height: 90%;
+            object-fit: contain;
+            filter: drop-shadow(0px 0px 8px var(--verde-neon));
+        }
+
+        /* Estado Escuchando (Modificaciones dinámicas por JS) */
+        .hud-container.listening-mode .logo-wrapper {
+            animation: spinLogo 4s linear infinite; /* Gira más rápido al hablar */
+            box-shadow: 0 0 30px rgba(0, 255, 183, 0.8), inset 0 0 15px rgba(0, 255, 183, 0.6);
+            border-color: #ffffff;
+        }
+
+        .hud-container.listening-mode .hologram-ring {
+            border-color: #ffffff;
+            animation: spinClockwise 2s linear infinite;
+            box-shadow: 0 0 25px #ffffff;
+        }
+
+        /* Títulos e información */
+        h1 {
+            font-size: 1.6rem;
+            margin: 5px 0;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(0, 255, 183, 0.5);
+        }
+
+        .status-text {
+            font-size: 1.1rem;
+            color: var(--verde-neon);
+            margin-bottom: 15px;
+            font-family: monospace;
+            text-shadow: var(--sombra-neon);
+        }
+
+        /* Botón de Micrófono Estilo Reactor */
+        .mic-btn {
+            background-color: var(--verde-conalep);
+            color: var(--verde-neon);
+            border: 2px solid var(--verde-neon);
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: var(--sombra-neon);
+            outline: none;
+            position: relative;
+            z-index: 10;
+        }
+
+        .mic-btn:hover {
+            background-color: var(--verde-neon);
+            color: var(--verde-oscuro);
+            box-shadow: 0 0 25px var(--verde-neon);
+            transform: scale(1.1);
+        }
+
+        .mic-btn.listening {
+            background-color: #d9534f;
+            color: white;
+            border-color: #ff9494;
+            animation: pulseMic 1s infinite alternate;
+            box-shadow: 0 0 25px rgba(217, 83, 79, 0.8);
+        }
+
+        /* Cuadro de Diálogo Estilo Terminal */
+        .response-box {
+            width: 100%;
+            max-width: 650px;
+            background: rgba(2, 38, 28, 0.8);
+            border: 1px solid var(--verde-conalep);
+            border-left: 5px solid var(--verde-neon);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: left;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #e0ffee;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Menú Inferior de Accesos Rápidos */
+        .links-container {
+            margin-top: 25px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .btn-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background-color: rgba(0, 89, 65, 0.3);
+            color: var(--verde-neon);
+            text-decoration: none;
+            padding: 10px 24px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-family: monospace;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            border: 1px solid var(--verde-conalep);
+            text-transform: uppercase;
+            box-shadow: inset 0 0 5px rgba(0, 255, 183, 0.1);
+        }
+
+        .btn-link:hover {
+            background-color: var(--verde-neon);
+            color: var(--verde-oscuro);
+            transform: translateY(-2px);
+            box-shadow: var(--sombra-neon);
+            border-color: #ffffff;
+        }
+
+        /* Animaciones CSS */
+        @keyframes spinClockwise {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes spinCounterClockwise {
+            0% { transform: rotate(360deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        @keyframes spinLogo {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulseMic {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.08); }
+        }
+
+        /* Línea Horizontal Tecnológica Decorativa */
+        .hud-line {
+            width: 80%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--verde-neon), transparent);
+            margin: 10px 0;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hud-container" id="hudContainer">
+        <div class="hud-header">
+            <span class="hud-stat">SYS: ACTIVO</span>
+            <span class="hud-stat">BAT: 99%</span>
+            <span class="hud-stat">AI_CORE: ONLINE</span>
+        </div>
+
+        <h1>Asistente Inteligente</h1>
+        <div class="hud-line"></div>
+
+        <div class="core-interface">
+            <div class="hologram-ring"></div>
+            <div class="hologram-ring-inner"></div>
+            <div class="logo-wrapper">
+                <img src="logo.jpg" alt="Logo Conalep">
+            </div>
+        </div>
+
+        <p class="status-text" id="status">HABLE PARA INICIAR LA CONSULTA</p>
+
+        <button class="mic-btn" id="micBtn" onclick="toggleListening()">
+            <i class="fas fa-microphone"></i>
+        </button>
+
+        <div class="response-box" id="responseBox">
+            Bienvenido. Presione el micrófono y diga "Hola" o pregunte sobre 'Inscripciones', 'Horarios', 'Directora' o 'Carreras'.
+        </div>
+
+        <div class="links-container">
+            <a href="http://cdmx.conalep.edu.mx/iztapalapa2/inicio" target="_blank" class="btn-link">
+                <i class="fab fa-google"></i> Acceso a Google
+            </a>
+            <a href="https://www.facebook.com/share/1CEbzX72yW/" target="_blank" class="btn-link">
+                <i class="fab fa-facebook-f"></i> Facebook Plantel
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Configuración de Reconocimiento de Voz
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition;
+        let isListening = false;
+
+        const micBtn = document.getElementById('micBtn');
+        const statusText = document.getElementById('status');
+        const responseBox = document.getElementById('responseBox');
+        const hudContainer = document.getElementById('hudContainer');
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.lang = 'es-MX';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            recognition.onstart = () => {
+                isListening = true;
+                micBtn.classList.add('listening');
+                hudContainer.classList.add('listening-mode'); // Activa la animación rápida del logo
+                statusText.innerText = "ESCUCHANDO... PROCESANDO AUDIO";
+            };
+
+            recognition.onend = () => {
+                isListening = false;
+                micBtn.classList.remove('listening');
+                hudContainer.classList.remove('listening-mode'); // Regresa a animación normal
+                statusText.innerText = "SISTEMA LISTO - PRESIONE PARA HABLAR";
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript.toLowerCase();
+                procesarComando(transcript);
+            };
+
+            recognition.onerror = (event) => {
+                console.error(event.error);
+                statusText.innerText = "ERROR EN RECEPCIÓN. INTENTE DE NUEVO.";
+            };
+        } else {
+            statusText.innerText = "NAVEGADOR NO COMPATIBLE CON CONTROL POR VOZ.";
+            micBtn.style.display = 'none';
+        }
+
+        function toggleListening() {
+            if (isListening) {
+                recognition.stop();
+            } else {
+                recognition.start();
+            }
+        }
+
+        // Síntesis de voz
+        function responderVoz(texto) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(texto);
+            utterance.lang = 'es-MX';
+            
+            const voices = window.speechSynthesis.getVoices();
+            const vozFemenina = voices.find(voice => 
+                (voice.lang.includes('es') && (voice.name.toLowerCase().includes('female') || 
+                 voice.name.toLowerCase().includes('google') || 
+                 voice.name.toLowerCase().includes('sabina') || 
+                 voice.name.toLowerCase().includes('paulina') ||
+                 voice.name.toLowerCase().includes('helena')))
+            );
+
+            if (vozFemenina) { utterance.voice = vozFemenina; }
+            utterance.pitch = 1.1; 
+            utterance.rate = 1.0;  
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Base de conocimiento integrada
+        function procesarComando(comando) {
+            let respuesta = "";
+            console.log("Comando recibido: ", comando);
+
+            if (comando.includes('hola') || comando.includes('bienvenida') || comando.includes('buenos días') || comando.includes('buenas tardes')) {
+                respuesta = "Te doy la bienvenida al CONALEP Iztapalapa 2. ¿En qué te puedo ayudar hoy?";
+            } 
+            else if (comando.includes('inscribirme') || comando.includes('inscripción') || comando.includes('inscribir')) {
+                respuesta = "Para inscribirte en el Conalep Iztapalapa 2, primero debes presentar tu examen COMIPEMS y ser asignado al plantel. Posteriormente, deberás traer tu certificado de secundaria, acta de nacimiento, CURP y comprobante de domicilio a las ventanillas de control escolar.";
+            } 
+            else if (comando.includes('directora') || comando.includes('director')) {
+                respuesta = "La directora del plantel es la licenciada Kenia Lizbet Sánchez Zavala.";
+            }
+            else if (comando.includes('titulación') || comando.includes('titulacion')) {
+                respuesta = "El horario del área de titulación es los martes y jueves desde las 9 de la mañana hasta las 17:00 horas";
+            }
+            else if (comando.includes('escolares') || comando.includes('control escolar')) {
+                respuesta = "El área de escolares tiene un horario de atención de 9 a las 18:00 horas.";
+            }
+            else if (comando.includes('horario') || comando.includes('atención') || comando.includes('atencion')) {
+                respuesta = "El horario del área de titulación es los martes y jueves desde las 9 de la mañana hasta las 17:00 horas de la tarde. Por su parte, el área de escolares brinda atención de 9 a las 18:00 horas.";
+            }
+            else if (comando.includes('día') || comando.includes('fechas') || comando.includes('cuándo')) {
+                respuesta = "Los días de inscripción varían según el calendario oficial de COMIPEMS y las fechas internas del plantel. Generalmente se llevan a cabo a finales de julio y durante el mes de agosto. Te sugiero revisar nuestra página de Facebook para las convocatorias exactas de este periodo.";
+            } 
+            else if (comando.includes('carreras') || comando.includes('oferta educativa')) {
+                respuesta = "El Conalep Iztapalapa 2 ofrece las excelentes carreras técnicas de Autotrónica, Contabilidad y Construcción. Todas ellas te permiten salir con título profesional y bachillerato terminado.";
+            } 
+            else if (comando.includes('autotrónica') || comando.includes('autotronica')) {
+                respuesta = "La carrera de Autotrónica se enfoca en el diagnóstico, mantenimiento y reparación de los sistemas electrónicos, eléctricos y mecánicos de los vehículos automotrices modernos, adaptándose a las nuevas tecnologías híbridas y eléctricas.";
+            } 
+            else if (comando.includes('contabilidad')) {
+                respuesta = "La carrera de Contabilidad te capacita para gestionar operaciones financieras, auditorías, cálculo de impuestos y control de presupuestos para empresas públicas o privadas, utilizando software de vanguardia.";
+            } 
+            else if (comando.includes('construcción') || comando.includes('construccion')) {
+                respuesta = "La carrera de Construcción te prepara en el desarrollo, supervisión y diseño de proyectos de obra civil, interpretación de planos, cálculo de materiales y administración de procesos constructivos seguros.";
+            } 
+            else {
+                respuesta = "He escuchado: '" + comando + "'. No te entendí con claridad, pero recuerda que puedes preguntarme sobre las inscripciones, el nombre de la directora, los horarios de titulación y escolares, o las carreras del plantel.";
+            }
+
+            responseBox.innerText = respuesta;
+            responderVoz(respuesta);
+        }
+
+        window.speechSynthesis.onvoiceschanged = () => {};
+    </script>
+</body>
+</html>
+
